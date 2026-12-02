@@ -185,3 +185,27 @@ func TestStrings(t *testing.T) {
 		t.Fatalf("unexpected Shortfall string values")
 	}
 }
+
+func TestProfile_Slots(t *testing.T) {
+	tests := []struct {
+		name        string
+		p           device.Profile
+		memPerSlot  float64
+		cpusPerSlot int
+		want        int
+	}{
+		{"ram bound", device.Profile{Cores: 16, MemoryGB: 16, AvailableMemoryGB: 2.5}, 1.0, 2, 2},
+		{"cpu bound", device.Profile{Cores: 4, MemoryGB: 32, AvailableMemoryGB: 20}, 1.0, 2, 2},
+		{"low available ram returns 0", device.Profile{Cores: 16, MemoryGB: 16, AvailableMemoryGB: 0.4}, 1.0, 2, 0},
+		{"falls back to total MemoryGB in browser", device.Profile{Cores: 8, MemoryGB: 4}, 1.5, 2, 2},
+		{"unknown memory uses cpu", device.Profile{Cores: 6}, 1.0, 2, 3},
+		{"unknown everything defaults to 1", device.Profile{}, 1.0, 2, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.p.Slots(tt.memPerSlot, tt.cpusPerSlot); got != tt.want {
+				t.Errorf("Slots(%v, %d) = %d, want %d", tt.memPerSlot, tt.cpusPerSlot, got, tt.want)
+			}
+		})
+	}
+}

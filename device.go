@@ -31,16 +31,45 @@ func (t Tier) String() string {
 	}
 }
 
-// Profile is what the browser reports about this device. Zero fields mean the browser did not say.
+// Profile is what the browser or host reports about this device. Zero fields mean the platform did not say.
 type Profile struct {
-	Secure    bool    // the page is a secure context (HTTPS or localhost); without it there is no OPFS nor service worker
-	Quota     int64   // bytes this origin may use (navigator.storage.estimate)
-	Usage     int64   // bytes this origin already uses
-	Persisted bool    // the browser will not evict this origin's storage
-	MemoryGB  float64 // navigator.deviceMemory; 0 when the browser does not expose it
-	Cores     int     // navigator.hardwareConcurrency (logical)
-	SIMD      bool
-	WebGPU    bool
+	Secure            bool    // the page is a secure context (HTTPS or localhost); always true on native hosts
+	Quota             int64   // bytes this origin may use (navigator.storage.estimate)
+	Usage             int64   // bytes this origin already uses
+	Persisted         bool    // the browser will not evict this origin's storage
+	MemoryGB          float64 // total memory in GiB (navigator.deviceMemory in browser; RAM total on host); 0 when unknown
+	AvailableMemoryGB float64 // currently available memory in GiB on native hosts; 0 when unknown (browsers do not expose it)
+	Cores             int     // logical CPU cores (navigator.hardwareConcurrency or runtime.NumCPU)
+	SIMD              bool
+	WebGPU            bool
+}
+
+// Slots returns how many concurrent jobs fit in this device's current resources, given the memory (in GiB)
+// and logical CPUs each job needs. It uses AvailableMemoryGB when known, otherwise MemoryGB.
+// Returns 0 when available memory is known and below memPerSlotGB (callers should queue until resources free up,
+// while still allowing at least one job when nothing else is running).
+func (p Profile) Slots(memPerSlotGB float64, cpusPerSlot int) int {
+	slots := 0
+	if cpusPerSlot > 0 && p.Cores > 0 {
+		slots = p.Cores / cpusPerSlot
+		if slots < 1 {
+			slots = 1
+		}
+	}
+	mem := p.AvailableMemoryGB
+	if mem <= 0 {
+		mem = p.MemoryGB
+	}
+	if memPerSlotGB > 0 && mem > 0 {
+		byMem := int(mem / memPerSlotGB)
+		if slots == 0 || byMem < slots {
+			slots = byMem
+		}
+	}
+	if slots == 0 && (memPerSlotGB <= 0 || mem <= 0) {
+		return 1
+	}
+	return slots
 }
 
 // Free returns Quota minus Usage, never negative.
