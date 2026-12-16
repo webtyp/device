@@ -11,6 +11,19 @@
 | Measure execution speed of a WASM/JS kernel | `device.Bench(work, budgetMs)` |
 | Verify if a device meets artifact requirements | `req.Check(profile, rate)` |
 | Request persistent storage against browser eviction | `device.Persist()` |
+| Compute how many server requests this machine handles at once | `device.ServerRequestsAtOnce()` / `p.RequestsAtOnce()` |
+
+## Server Capacity
+
+`RequestsAtOnce()` / `ServerRequestsAtOnce()` answers how many HTTP requests a host works on at the same time (4 per core, capped by 64 MiB headroom per request, clamped to `[4, 40]`):
+
+| Profile | `RequestsAtOnce()` |
+|---|---|
+| 2 cores, 2 GB | `8` |
+| 1 core, 0.1 GB available | `4` (never below 4) |
+| 64 cores, 256 GB | `40` (never above 40) |
+| 8 cores, 0.5 GB available | `8` (memory decides) |
+| 3 cores, unknown memory | `12` (cores decide) |
 
 ## Example
 

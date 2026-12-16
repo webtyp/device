@@ -209,3 +209,22 @@ func TestProfile_Slots(t *testing.T) {
 		})
 	}
 }
+
+func TestProfile_RequestsAtOnce(t *testing.T) {
+	cases := []struct {
+		name string
+		p    device.Profile
+		want int
+	}{
+		{"2 cores 2 GB", device.Profile{Cores: 2, MemoryGB: 2}, 8},
+		{"1 core 0.1 GB never below 4", device.Profile{Cores: 1, AvailableMemoryGB: 0.1}, 4},
+		{"64 cores 256 GB never above 40", device.Profile{Cores: 64, MemoryGB: 256}, 40},
+		{"8 cores 0.5 GB available: memory decides", device.Profile{Cores: 8, MemoryGB: 16, AvailableMemoryGB: 0.5}, 8},
+		{"memory unknown: cores decide", device.Profile{Cores: 3}, 12},
+	}
+	for _, c := range cases {
+		if got := c.p.RequestsAtOnce(); got != c.want {
+			t.Errorf("%s: RequestsAtOnce() = %d, want %d", c.name, got, c.want)
+		}
+	}
+}

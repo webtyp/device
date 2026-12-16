@@ -166,3 +166,34 @@ func (r Requirement) Check(p Profile, rate Rate) []Shortfall {
 	}
 	return shortfalls
 }
+
+const (
+	requestsPerCore      = 4      // a request mostly waits on the database, so a core serves several
+	fewestRequestsAtOnce = 4      // even the smallest machine serves four at once
+	mostRequestsAtOnce   = 40     // Postgres accepts 100 connections; the pool is twice this
+	memoryPerRequestGB   = 0.0625 // 64 MiB of headroom per request in flight
+)
+
+// RequestsAtOnce answers how many requests this machine works on at the same time: four per core,
+// fewer when memory is short, never below 4 nor above 40.
+//
+// Example: device.Profile{Cores: 2, MemoryGB: 2}.RequestsAtOnce() // 8
+func (p Profile) RequestsAtOnce() int {
+	n := p.Cores * requestsPerCore
+	mem := p.AvailableMemoryGB
+	if mem <= 0 {
+		mem = p.MemoryGB
+	}
+	if mem > 0 {
+		if byMemory := int(mem / memoryPerRequestGB); byMemory < n {
+			n = byMemory
+		}
+	}
+	if n < fewestRequestsAtOnce {
+		n = fewestRequestsAtOnce
+	}
+	if n > mostRequestsAtOnce {
+		n = mostRequestsAtOnce
+	}
+	return n
+}
