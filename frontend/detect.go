@@ -1,11 +1,12 @@
-//go:build wasm
-
-package device
+// Package frontend asks the browser (a page or a Worker) what this device can do, asks it to keep the origin's
+// storage, and times work with performance.now(). The host side is the root: device.Detect.
+package frontend
 
 import (
 	"syscall/js"
 
 	"webtyp.com/await"
+	"webtyp.com/device"
 	"webtyp.com/fmt"
 )
 
@@ -15,9 +16,9 @@ var simdProbe = []byte{0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2
 
 // Detect asks the browser what this device can do. It blocks on browser promises: call it from a
 // goroutine. It works in a page and in a Worker (it reads the global scope, not window).
-func Detect() (Profile, error) {
+func Detect() (device.Profile, error) {
 	g := js.Global()
-	var p Profile
+	var p device.Profile
 
 	if isSec := g.Get("isSecureContext"); isSec.Type() == js.TypeBoolean {
 		p.Secure = isSec.Bool()
@@ -98,7 +99,7 @@ func Persist() (bool, error) {
 // Bench runs work once to warm up, then repeatedly for at least budgetMs milliseconds (and at
 // least 3 times), and returns how many times per second it ran. Time is read with
 // performance.now().
-func Bench(work func(), budgetMs int) Rate {
+func Bench(work func(), budgetMs int) device.Rate {
 	if budgetMs <= 0 {
 		budgetMs = 1
 	}
@@ -125,5 +126,5 @@ func Bench(work func(), budgetMs int) Rate {
 	if elapsedMs <= 0 {
 		return 0
 	}
-	return Rate(float64(runs) / (elapsedMs / 1000.0))
+	return device.Rate(float64(runs) / (elapsedMs / 1000.0))
 }

@@ -20,9 +20,9 @@ func TestProfile_Free_NeverNegative(t *testing.T) {
 
 func TestProfile_Tier(t *testing.T) {
 	tests := []struct {
-		name   string
-		p      device.Profile
-		want   device.Tier
+		name string
+		p    device.Profile
+		want device.Tier
 	}{
 		{"none", device.Profile{}, device.TierPlain},
 		{"simd", device.Profile{SIMD: true}, device.TierSIMD},
@@ -86,11 +86,11 @@ func TestCheck_EachShortfall(t *testing.T) {
 	}
 
 	tests := []struct {
-		name   string
-		p      device.Profile
-		r      device.Requirement
-		rate   device.Rate
-		want   device.Shortfall
+		name string
+		p    device.Profile
+		r    device.Requirement
+		rate device.Rate
+		want device.Shortfall
 	}{
 		{
 			name: "space",

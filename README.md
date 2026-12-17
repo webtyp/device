@@ -7,10 +7,11 @@
 
 | I want to... | Use... |
 |---|---|
-| Query reported browser specs & storage limits | `device.Detect()` |
-| Measure execution speed of a WASM/JS kernel | `device.Bench(work, budgetMs)` |
+| Query reported browser specs & storage limits (page or Worker) | `frontend.Detect()` (`webtyp.com/device/frontend`) |
+| Query the host machine (cores, RAM) on a server or a tool | `device.Detect()` |
+| Measure execution speed of a WASM/JS kernel | `frontend.Bench(work, budgetMs)` |
 | Verify if a device meets artifact requirements | `req.Check(profile, rate)` |
-| Request persistent storage against browser eviction | `device.Persist()` |
+| Request persistent storage against browser eviction | `frontend.Persist()` |
 | Compute how many server requests this machine handles at once | `device.ServerRequestsAtOnce()` / `p.RequestsAtOnce()` |
 
 ## Server Capacity
@@ -28,12 +29,12 @@
 ## Example
 
 ```go
-p, err := device.Detect()
+p, err := frontend.Detect() // in the browser; device.Detect() on the host
 if err != nil {
     return err
 }
 
-rate := device.Bench(func() { runKernel() }, 200)
+rate := frontend.Bench(func() { runKernel() }, 200)
 
 req := device.Requirement{
     MinFree: 500 * 1024 * 1024, // 500 MB

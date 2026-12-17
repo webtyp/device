@@ -1,5 +1,3 @@
-//go:build linux && !wasm
-
 package device
 
 import (
@@ -11,7 +9,7 @@ import (
 
 const kibPerGiB = 1024 * 1024
 
-// Detect reads the host's logical CPU count and current RAM (total and available) from /proc/meminfo.
+// Detect reads the host's logical CPU count (the browser's own answer is frontend.Detect) and current RAM (total and available) from /proc/meminfo.
 func Detect() (Profile, error) {
 	p := Profile{
 		Secure: true,

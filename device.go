@@ -4,10 +4,10 @@ package device
 type Tier uint8
 
 const (
-	TierNone  Tier = iota // not detected
-	TierPlain             // WebAssembly without SIMD
-	TierSIMD              // WebAssembly with SIMD128
-	TierWebGPU            // a WebGPU adapter is available
+	TierNone   Tier = iota // not detected
+	TierPlain              // WebAssembly without SIMD
+	TierSIMD               // WebAssembly with SIMD128
+	TierWebGPU             // a WebGPU adapter is available
 )
 
 const (
@@ -97,9 +97,9 @@ type Rate float64
 
 // Requirement is what one artifact needs from the device. Zero fields require nothing.
 type Requirement struct {
-	MinFree     int64   // bytes that must be free before downloading
+	MinFree     int64 // bytes that must be free before downloading
 	MinTier     Tier
-	MinRate     Rate    // runs per second of the caller's kernel, measured with Bench
+	MinRate     Rate    // runs per second of the caller's kernel, measured with frontend.Bench
 	MinMemoryGB float64 // advisory: only a warning, the browser may not report memory
 }
 

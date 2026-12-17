@@ -6,10 +6,11 @@ import (
 	"testing"
 
 	"webtyp.com/device"
+	"webtyp.com/device/frontend"
 )
 
 func TestDetect_InBrowser(t *testing.T) {
-	p, err := device.Detect()
+	p, err := frontend.Detect()
 	if err != nil {
 		t.Fatalf("Detect failed: %v", err)
 	}
@@ -22,7 +23,7 @@ func TestDetect_InBrowser(t *testing.T) {
 }
 
 func TestPersist_NoError(t *testing.T) {
-	_, err := device.Persist()
+	_, err := frontend.Persist()
 	if err != nil {
 		t.Fatalf("Persist failed: %v", err)
 	}
@@ -30,7 +31,7 @@ func TestPersist_NoError(t *testing.T) {
 
 func TestBench_CountsRuns(t *testing.T) {
 	n := 0
-	rate := device.Bench(func() {
+	rate := frontend.Bench(func() {
 		n++
 	}, 20)
 
@@ -43,7 +44,7 @@ func TestBench_CountsRuns(t *testing.T) {
 }
 
 func TestBench_ConsumerShaped(t *testing.T) {
-	p, err := device.Detect()
+	p, err := frontend.Detect()
 	if err != nil {
 		t.Fatalf("Detect failed: %v", err)
 	}
@@ -68,7 +69,7 @@ func TestBench_ConsumerShaped(t *testing.T) {
 		}
 	}
 
-	r := device.Bench(kernel, 50)
+	r := frontend.Bench(kernel, 50)
 	req := device.Requirement{
 		MinTier: device.TierPlain,
 		MinRate: 1,
