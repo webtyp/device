@@ -3,7 +3,7 @@ module webtyp.com/device
 go 1.26.8
 
 require (
-	webtyp.com/await v0.1.3
+	webtyp.com/await v0.1.4
 	webtyp.com/fmt v1.0.2
 	webtyp.com/js v0.1.15
 )
